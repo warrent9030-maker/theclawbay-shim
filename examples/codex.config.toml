@@ -14,6 +14,6 @@ model_reasoning_effort = "low"
 [model_providers.theclawbay]
 name = "theclawbay Codex (via proxy)"
 base_url = "http://127.0.0.1:8765/backend-api/codex"
-env_key = "THECLAWBAY_API_KEY"
+env_key = "OPENAI_API_KEY"
 wire_api = "responses"
 requires_openai_auth = false
