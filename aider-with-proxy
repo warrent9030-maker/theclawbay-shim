@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# aider-with-proxy: starts codex-proxy on :8765 if not running, then runs aider.
+# Aider's env file points at the proxy, so this is a drop-in `aider` replacement
+# for the theclawbay Codex endpoint.
+#
+# Usage:
+#   ./aider-with-proxy myfile.py
+#   ./aider-with-proxy --model gpt-5.6-terra src/
+#   ./aider-with-proxy        # just `aider` with all default args
+set -euo pipefail
+
+PROXY_SCRIPT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/codex-proxy.py"
+PROXY_PORT="${CODEX_PROXY_PORT:-8765}"
+PROXY_HOST="127.0.0.1"
+PROXY_LOG="/tmp/codex-proxy.log"
+PROXY_PIDFILE="/tmp/codex-proxy.pid"
+
+# Start proxy if not already up
+if ! curl -sS -o /dev/null --max-time 1 "http://${PROXY_HOST}:${PROXY_PORT}/health"; then
+  if [[ ! -f "$PROXY_SCRIPT" ]]; then
+    echo "codex-proxy.py not found at $PROXY_SCRIPT" >&2
+    exit 1
+  fi
+  echo "starting codex-proxy on ${PROXY_HOST}:${PROXY_PORT} (log: $PROXY_LOG) ..."
+  nohup python3 "$PROXY_SCRIPT" \
+    --host "$PROXY_HOST" --port "$PROXY_PORT" --shape responses \
+    --log-level info \
+    > "$PROXY_LOG" 2>&1 &
+  echo $! > "$PROXY_PIDFILE"
+  # wait for health
+  for i in {1..30}; do
+    sleep 0.3
+    if curl -sS -o /dev/null --max-time 1 "http://${PROXY_HOST}:${PROXY_PORT}/health"; then
+      echo "codex-proxy up (pid $(cat "$PROXY_PIDFILE"))"
+      break
+    fi
+    if [[ $i -eq 30 ]]; then
+      echo "codex-proxy failed to start; see $PROXY_LOG" >&2
+      exit 1
+    fi
+  done
+fi
+
+# Run aider (config picks up the proxy base URL via env-file)
+exec aider "$@"

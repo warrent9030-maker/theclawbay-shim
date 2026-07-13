@@ -1,0 +1,25 @@
+# Aider config — routes through local codex-proxy on :8765
+# The proxy translates OpenAI chat format → /backend-api/codex/responses
+# on theclawbay, which is the only Codex path Cloudflare still allows
+# for headless clients; /chat/completions was blocked on 2026.4.14.
+#
+# Available Codex models (from /backend-api/codex/models):
+#   gpt-5.6-sol      priority 1  (latest frontier agentic coding — DEFAULT)
+#   gpt-5.6-terra    priority 2  (balanced agentic coding)
+#   gpt-5.5                    (frontier, complex work)
+#   gpt-5.4                    (strong everyday coding)
+#   gpt-5.4-mini               (small/fast — used for weak-model)
+#   gpt-5.3-codex-spark        (ultra-fast)
+
+model: gpt-5.6-sol
+openai-api-base: http://127.0.0.1:8765/v1
+weak-model: gpt-5.4-mini
+editor: vim
+auto-commits: false
+dirty-commits: true
+attribute-author: true
+attribute-commit: aider
+attribute-co-authored-by: false
+map-tokens: 1024
+map-multiplier-no-files: 8
+env-file: ~/.config/theclawbay/env

@@ -1,0 +1,19 @@
+# Codex CLI — routes through local codex-proxy on :8765
+# Proxy translates OpenAI Responses API → /backend-api/codex/responses on theclawbay.
+# (Same proxy as aider uses; single auth/rotation point.)
+#
+# theclawbay now uses wire_api=responses (chat completions was removed in 2026).
+
+model = "gpt-5.6-sol"
+model_provider = "theclawbay"
+wire_api = "responses"
+sandbox = "read-only"
+approval = "never"
+model_reasoning_effort = "low"
+
+[model_providers.theclawbay]
+name = "theclawbay Codex (via proxy)"
+base_url = "http://127.0.0.1:8765/backend-api/codex"
+env_key = "THECLAWBAY_API_KEY"
+wire_api = "responses"
+requires_openai_auth = false

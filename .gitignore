@@ -1,0 +1,29 @@
+# Don't commit secrets
+.env
+.env.*
+*.token
+*.key
+auth.json
+
+# Local config
+*.conf.local
+*.toml.local
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Node
+node_modules/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.idea/
+.vscode/
+*.swp
