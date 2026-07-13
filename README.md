@@ -35,12 +35,14 @@ cd theclawbay-shim
 # …paste your own ca_v1.* token when prompted…
 source ~/.config/theclawbay/env
 
-aider-with-proxy myfile.py   # starts proxy + runs aider
-codex exec "say ok"          # uses the same proxy
+aider-with-proxy myfile.py          # starts proxy + runs aider
+codex-with-proxy exec "refactor x" # starts proxy + runs codex (one-shot)
+codex-with-proxy                   # interactive codex REPL
 ```
 
-That's it. The proxy stays up while the wrapper is running; subsequent `aider-with-proxy` calls
-re-use it.
+That's it. The proxy stays up while a wrapper is running; subsequent `*-with-proxy` calls
+re-use it. You can also run `codex` (no wrapper) after the proxy is already up — it just
+won't auto-start the proxy for you.
 
 ## Requirements
 
@@ -66,6 +68,7 @@ theclawbay-shim/
 ├── setup.sh                   ← one-command installer
 ├── codex-proxy.py             ← the local proxy (FastAPI + uvicorn)
 ├── aider-with-proxy           ← bash wrapper: starts proxy + execs aider
+├── codex-with-proxy           ← bash wrapper: starts proxy + execs codex
 ├── examples/
 │   ├── aider.conf.yml         ← copied to ~/.aider.conf.yml
 │   └── codex.config.toml      ← copied to ~/.codex/config.toml
@@ -87,10 +90,20 @@ theclawbay-shim/
 The proxy reads its token from `~/.config/theclawbay/env` and injects `Authorization: Bearer …`
 on every forwarded request. Body, query string, and most headers are passed through unchanged.
 
-### `aider-with-proxy` — bash wrapper
+### `aider-with-proxy` / `codex-with-proxy` — bash wrappers
 
-If the proxy isn't running on `:8765`, it starts it in the background (logs to
-`/tmp/codex-proxy.log`). Then `exec aider "$@"`. Use it as a drop-in for `aider`.
+If the proxy isn't running on `:8765`, the wrapper starts it in the background (logs to
+`/tmp/codex-proxy.log`). Then `exec <tool> "$@"`. Use them as drop-ins for `aider` and `codex`:
+
+```bash
+aider-with-proxy myfile.py            # aider
+codex-with-proxy                      # interactive codex REPL
+codex-with-proxy exec "refactor x"    # codex one-shot
+codex-with-proxy review               # codex subcommand review
+```
+
+Both wrappers are symlinked into `~/.local/bin/` by `setup.sh` and resolve their own
+location through symlinks, so they work whether called by absolute path or via PATH.
 
 ### Configs
 
@@ -120,11 +133,12 @@ Switch with `aider --model gpt-5.6-terra myfile.py` or by editing the `model` li
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `curl: (7) Failed to connect to 127.0.0.1 port 8765` | proxy not running | run `aider-with-proxy` (it auto-starts), or `python3 codex-proxy.py` manually |
+| `curl: (7) Failed to connect to 127.0.0.1 port 8765` | proxy not running | run `aider-with-proxy` or `codex-with-proxy` (they auto-start it), or `python3 codex-proxy.py` manually |
 | `HTTP 502 Bad Gateway` from theclawbay | theclawbay gateway outage (intermittent) | wait, or check https://theclawbay.com/status |
 | `HTTP 401 missing_bearer_token` | theclawbay didn't get the auth header | confirm `THECLAWBAY_API_KEY` is set: `source ~/.config/theclawbay/env && echo $THECLAWBAY_API_KEY` |
 | `HTTP 404 upstream_rejected` on `/v1/chat/completions` | upstream is OK but rejecting request shape | the proxy is supposed to translate; make sure you hit `:8765/v1/...`, not the raw host |
 | `codex` ignores `base_url` in config | you wrote `api_key` instead of `env_key` | see `examples/codex.config.toml` — `env_key = "THECLAWBAY_API_KEY"` is the right key |
+| `codex` errors with `codex-proxy.py not found` when run via `~/.local/bin/codex-with-proxy` | older wrapper version didn't resolve its own symlink | re-run `setup.sh` (≥ v0.1.1) or `cp codex-with-proxy ~/.local/share/theclawbay-shim/` |
 | aider doesn't pick up the env | `env-file: ~/.config/theclawbay/env` missing in config | re-run `setup.sh` |
 
 ## Manual install (no `setup.sh`)

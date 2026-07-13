@@ -9,7 +9,10 @@
 #   ./aider-with-proxy        # just `aider` with all default args
 set -euo pipefail
 
-PROXY_SCRIPT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/codex-proxy.py"
+# Resolve through symlinks so the wrapper works whether invoked as
+# /home/warren/.local/bin/aider-with-proxy (symlink) or
+# /home/warren/.local/share/theclawbay-shim/aider-with-proxy (real).
+PROXY_SCRIPT="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)/codex-proxy.py"
 PROXY_PORT="${CODEX_PROXY_PORT:-8765}"
 PROXY_HOST="127.0.0.1"
 PROXY_LOG="/tmp/codex-proxy.log"

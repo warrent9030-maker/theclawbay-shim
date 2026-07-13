@@ -117,17 +117,19 @@ ok "wrote $CODEX_CONF"
 
 # ---------- 7. install scripts ----------
 mkdir -p "$SHARE_DIR"
-cp "$REPO_DIR/codex-proxy.py"  "$SHARE_DIR/codex-proxy.py"
-cp "$REPO_DIR/aider-with-proxy" "$SHARE_DIR/aider-with-proxy"
-chmod +x "$SHARE_DIR/aider-with-proxy"
-ok "installed proxy + wrapper to $SHARE_DIR"
+cp "$REPO_DIR/codex-proxy.py"     "$SHARE_DIR/codex-proxy.py"
+cp "$REPO_DIR/aider-with-proxy"   "$SHARE_DIR/aider-with-proxy"
+cp "$REPO_DIR/codex-with-proxy"   "$SHARE_DIR/codex-with-proxy"
+chmod +x "$SHARE_DIR/aider-with-proxy" "$SHARE_DIR/codex-with-proxy"
+ok "installed proxy + wrappers to $SHARE_DIR"
 
 # Symlink to ~/.local/bin if it's on PATH
 if [[ ":$PATH:" == *":$HOME/.local/bin:"* ]]; then
   ln -sf "$SHARE_DIR/aider-with-proxy" "$HOME/.local/bin/aider-with-proxy"
-  ok "symlinked ~/.local/bin/aider-with-proxy"
+  ln -sf "$SHARE_DIR/codex-with-proxy" "$HOME/.local/bin/codex-with-proxy"
+  ok "symlinked aider-with-proxy, codex-with-proxy → ~/.local/bin/"
 else
-  warn "~/.local/bin not on PATH — add it or call '$SHARE_DIR/aider-with-proxy' directly"
+  warn "~/.local/bin not on PATH — add it or call wrappers directly from $SHARE_DIR"
 fi
 
 # ---------- done ----------
@@ -135,10 +137,11 @@ echo
 ok "setup complete"
 echo
 echo "Next:"
-echo "  source $ENV_FILE                  # load the token in this shell"
-echo "  aider-with-proxy myfile.py         # starts the proxy + runs aider"
-echo "  codex exec 'say ok'               # uses the proxy too"
-echo "  curl http://127.0.0.1:8765/health # proxy health check"
+echo "  source $ENV_FILE                    # load the token in this shell"
+echo "  aider-with-proxy myfile.py           # starts the proxy + runs aider"
+echo "  codex-with-proxy exec 'refactor x'  # starts the proxy + runs codex"
+echo "  codex-with-proxy                    # interactive codex REPL"
+echo "  curl http://127.0.0.1:8765/health   # proxy health check"
 echo
 echo "Logs: /tmp/codex-proxy.log"
 echo
